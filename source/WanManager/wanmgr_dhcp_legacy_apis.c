@@ -37,6 +37,22 @@
 #include <unistd.h>
 #include "secure_wrapper.h"
 
+#include <time.h>
+#define LOG_FILE_ROUTED "/tmp/wan_dhcp_legacy.txt"
+#define APPLY_PRINT(fmt ...) {\
+FILE *logfp = fopen(LOG_FILE_ROUTED , "a+");\
+if (logfp){\
+time_t s = time(NULL);\
+struct tm* current_time = localtime(&s);\
+fprintf(logfp, "[%02d:%02d:%02d] ",\
+current_time->tm_hour,\
+current_time->tm_min,\
+current_time->tm_sec);\
+fprintf(logfp, fmt);\
+fclose(logfp);\
+}\
+}\
+
 #if defined(_DT_WAN_Manager_Enable_)
 int _get_shell_output2(char * cmd, char * dststr)
 {
@@ -562,6 +578,7 @@ static token_t sysevent_token_global;
 static void *
 dhcpv6c_dbg_thrd(void * in)
 {
+    APPLY_PRINT("%s ENtering into function \n", __FUNCTION__);
     UNREFERENCED_PARAMETER(in);
     int fd=0 , fd1=0;
     char msg[1024] = {0};
@@ -1059,8 +1076,10 @@ dhcpv6c_dbg_thrd(void * in)
                         }
 #else
 #ifdef LAN_MGR_SUPPORT
+                       APPLY_PRINT("%s : starting dhcpv6_raserver in case of lan mgr support \n", __FUNCTION__);
                         v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+                        APPLY_PRINT("%s : starting zebra in else case of lan mgr support \n", __FUNCTION__);
                         v_secure_system("sysevent set zebra-restart \n");
 #endif
 #endif
@@ -1233,8 +1252,10 @@ dhcpv6c_dbg_thrd(void * in)
 
 #else
 #ifdef LAN_MGR_SUPPORT
+       APPLY_PRINT("%s : starting dhcpv6 raserver in lan mgr support distro \n", __FUNCTION__);
         v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+        APPLY_PRINT("%s : 2nd time starting zebra in else case of lan mgr support \n", __FUNCTION__);
         v_secure_system("sysevent set zebra-restart");
 #endif
 #endif

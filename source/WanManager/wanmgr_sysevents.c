@@ -26,6 +26,22 @@
 #include "wanmgr_ipc.h"
 #include "secure_wrapper.h"
 
+#include <time.h>
+#define LOG_FILE_ROUTED "/tmp/wan_sysevents.txt"
+#define APPLY_PRINT(fmt ...) {\
+FILE *logfp = fopen(LOG_FILE_ROUTED , "a+");\
+if (logfp){\
+time_t s = time(NULL);\
+struct tm* current_time = localtime(&s);\
+fprintf(logfp, "[%02d:%02d:%02d] ",\
+current_time->tm_hour,\
+current_time->tm_min,\
+current_time->tm_sec);\
+fprintf(logfp, fmt);\
+fclose(logfp);\
+}\
+}\
+
 int sysevent_fd = -1;
 token_t sysevent_token;
 static int sysevent_msg_fd = -1;
@@ -579,6 +595,7 @@ static void  WanMgr_BridgeModeChanged(int BridgeMode)
 
 static void *WanManagerSyseventHandler(void *args)
 {
+    APPLY_PRINT("%s - Entering function\n", __FUNCTION__);
     CcspTraceInfo(("%s %d \n", __FUNCTION__, __LINE__));
 
     //detach thread from caller stack
@@ -811,8 +828,10 @@ static void *WanManagerSyseventHandler(void *args)
                     }
                     free(datamodel_value);
 #ifdef LAN_MGR_SUPPORT
+                    APPLY_PRINT("%s : Restarting dhcpv6_raserver in lan mgr support distro \n", __FUNCTION__);
                     v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+                    APPLY_PRINT("%s : Restarting zebra \n", __FUNCTION__);
                     v_secure_system("sysevent set zebra-restart");
 #endif
                 }

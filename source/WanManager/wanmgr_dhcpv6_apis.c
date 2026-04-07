@@ -33,6 +33,22 @@
 #include <syscfg/syscfg.h>
 #include "secure_wrapper.h"
 
+#include <time.h>
+#define LOG_FILE_ROUTED "/tmp/wan_dhcpv6_apis.txt"
+#define APPLY_PRINT(fmt ...) {\
+FILE *logfp = fopen(LOG_FILE_ROUTED , "a+");\
+if (logfp){\
+time_t s = time(NULL);\
+struct tm* current_time = localtime(&s);\
+fprintf(logfp, "[%02d:%02d:%02d] ",\
+current_time->tm_hour,\
+current_time->tm_min,\
+current_time->tm_sec);\
+fprintf(logfp, fmt);\
+fclose(logfp);\
+}\
+}\
+
 extern int sysevent_fd;
 extern token_t sysevent_token;
 extern ANSC_HANDLE bus_handle;
@@ -1955,6 +1971,7 @@ ANSC_STATUS wanmgr_handle_dhcpv6_event_data(DML_VIRTUAL_IFACE * pVirtIf)
 
 int setUpLanPrefixIPv6(DML_VIRTUAL_IFACE* pVirtIf)
 {
+    APPLY_PRINT("%s - Entering function\n", __FUNCTION__);
     if (pVirtIf == NULL)
     {
         CcspTraceError(("%s %d - Invalid memory \n", __FUNCTION__, __LINE__));
@@ -2122,6 +2139,7 @@ int setUpLanPrefixIPv6(DML_VIRTUAL_IFACE* pVirtIf)
     /* Sysevent set moved from wanmgr_handle_dhcpv6_event_data end */
 
 #ifdef LAN_MGR_SUPPORT
+    APPLY_PRINT("%s: Restarting dhcpv6 raserver in lan mgr support distro \n", __FUNCTION__);
     //Restart RA(stateless) server
     sysevent_set(sysevent_fd, sysevent_token, "dhcpv6_raserver-restart", NULL, 0);
     //recreate Stateful v6 conf
@@ -2130,8 +2148,14 @@ int setUpLanPrefixIPv6(DML_VIRTUAL_IFACE* pVirtIf)
     sysevent_set(sysevent_fd, sysevent_token, "dhcpv6-restart", NULL, 0);
 
 #else
+    char store[24] = {0};
+    APPLY_PRINT("%s: Restarting zebra \n", __FUNCTION__);
+    CcspTraceWarning(("Restart zebra %s\n", __func__));
+    sysevent_get(sysevent_fd, sysevent_token, "lan-status", store, sizeof(store));
+    CcspTraceWarning(("%s : lan-status is %s\n", __func__, store));
+    APPLY_PRINT("%s : lan-status is %s\n", __FUNCTION__, store);
     sysevent_set(sysevent_fd, sysevent_token, "zebra-restart", NULL, 0);
-    CcspTraceWarning(("Restart lan%s:%d\n", __func__,__LINE__));
+    CcspTraceWarning(("Restart lan %s:%d\n", __func__,__LINE__));
     /* This is for IP.Interface.1. use */
     sysevent_set(sysevent_fd, sysevent_token, COSA_DML_DHCPV6S_ADDR_SYSEVENT_NAME, globalIP, 0);
 
