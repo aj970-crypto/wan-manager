@@ -34,7 +34,7 @@
 #include "secure_wrapper.h"
 
 #include <time.h>
-#define LOG_FILE_ROUTED "/tmp/wan_dhcpv6_apis.txt"
+#define LOG_FILE_ROUTED "/rdklogs/logs/Consolelog.txt.0"
 #define APPLY_PRINT(fmt ...) {\
 FILE *logfp = fopen(LOG_FILE_ROUTED , "a+");\
 if (logfp){\
@@ -2149,17 +2149,18 @@ int setUpLanPrefixIPv6(DML_VIRTUAL_IFACE* pVirtIf)
 
 #else
     char store[24] = {0};
-    APPLY_PRINT("%s: Restarting zebra \n", __FUNCTION__);
-    CcspTraceWarning(("Restart zebra %s\n", __func__));
     sysevent_get(sysevent_fd, sysevent_token, "lan-status", store, sizeof(store));
     CcspTraceWarning(("%s : lan-status is %s\n", __func__, store));
     APPLY_PRINT("%s : lan-status is %s\n", __FUNCTION__, store);
+    APPLY_PRINT("%s: Restarting zebra \n", __FUNCTION__);
+    CcspTraceWarning(("%s : Restart zebra\n", __func__));
     sysevent_set(sysevent_fd, sysevent_token, "zebra-restart", NULL, 0);
     CcspTraceWarning(("Restart lan %s:%d\n", __func__,__LINE__));
     /* This is for IP.Interface.1. use */
     sysevent_set(sysevent_fd, sysevent_token, COSA_DML_DHCPV6S_ADDR_SYSEVENT_NAME, globalIP, 0);
 
     CcspTraceWarning(("%s: setting lan-restart\n", __FUNCTION__));
+    APPLY_PRINT("%s: setting lan-restart\n", __FUNCTION__);
     sysevent_set(sysevent_fd, sysevent_token, "lan-restart", "1", 0);
 #if defined(CISCO_CONFIG_DHCPV6_PREFIX_DELEGATION) && ! defined(DHCPV6_PREFIX_FIX) 
     CcspTraceWarning(("%s: setting dhcpv6_server-restart\n", __FUNCTION__));
