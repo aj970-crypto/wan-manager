@@ -17,6 +17,7 @@
  * limitations under the License.
 */
 #include "wanmgr_data.h"
+#include <unistd.h>
 #include "wanmgr_dhcpv6_apis.h"
 #include "wanmgr_interface_sm.h"
 #include "wanmgr_sysevents.h"
@@ -2130,6 +2131,7 @@ int setUpLanPrefixIPv6(DML_VIRTUAL_IFACE* pVirtIf)
     sysevent_set(sysevent_fd, sysevent_token, "dhcpv6-restart", NULL, 0);
 
 #else
+    CcspTraceWarning(("ZEBRA_RESTART_TRACE component=wan-manager pid=%ld site=%s:%d function=%s reason=LAN_prefix_setup_completed_without_LAN_MGR_SUPPORT\n", (long)getpid(), __FILE__, __LINE__, __func__));
     sysevent_set(sysevent_fd, sysevent_token, "zebra-restart", NULL, 0);
     CcspTraceWarning(("Restart lan%s:%d\n", __func__,__LINE__));
     /* This is for IP.Interface.1. use */

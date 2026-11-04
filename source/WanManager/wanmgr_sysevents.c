@@ -18,6 +18,7 @@
 */
 
 #include <sysevent/sysevent.h>
+#include <unistd.h>
 #include <pthread.h>
 #include <syscfg/syscfg.h>
 
@@ -813,6 +814,7 @@ static void *WanManagerSyseventHandler(void *args)
 #ifdef LAN_MGR_SUPPORT
                     v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+                    CcspTraceWarning(("ZEBRA_RESTART_TRACE component=wan-manager pid=%ld site=%s:%d function=%s reason=IPv6_enable_notification event=%s value=%s datamodel_result=%d\n", (long)getpid(), __FILE__, __LINE__, __func__, name, val, (int)result));
                     v_secure_system("sysevent set zebra-restart");
 #endif
                 }

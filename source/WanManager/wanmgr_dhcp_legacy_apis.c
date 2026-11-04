@@ -1061,6 +1061,7 @@ dhcpv6c_dbg_thrd(void * in)
 #ifdef LAN_MGR_SUPPORT
                         v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+                        CcspTraceWarning(("ZEBRA_RESTART_TRACE component=wan-manager pid=%ld site=%s:%d function=%s reason=legacy_HUB4_delegated_prefix_route_setup\n", (long)getpid(), __FILE__, __LINE__, __func__));
                         v_secure_system("sysevent set zebra-restart \n");
 #endif
 #endif
@@ -1235,6 +1236,7 @@ dhcpv6c_dbg_thrd(void * in)
 #ifdef LAN_MGR_SUPPORT
         v_secure_system("sysevent set dhcpv6_raserver-restart");
 #else
+        CcspTraceWarning(("ZEBRA_RESTART_TRACE component=wan-manager pid=%ld site=%s:%d function=%s reason=legacy_DHCPv6_prefix_event_processing_completed\n", (long)getpid(), __FILE__, __LINE__, __func__));
         v_secure_system("sysevent set zebra-restart");
 #endif
 #endif
